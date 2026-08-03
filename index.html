@@ -256,6 +256,16 @@
   body.online-mode div.online-only,
   body.online-mode h3.online-only { display: block; }
   body.online-mode .direct-only { display: none !important; }
+
+  /* 发送区排版优化：垂直堆叠、全宽按钮、辅助提示更明显（本地与线上统一） */
+  .send-row { flex-direction: column; align-items: stretch; gap: 12px; margin-top: 10px; }
+  .send-row .fl { flex: none; width: 100%; min-width: auto; }
+  .send-row .btn-primary { width: 100%; display: inline-flex; align-items: center; justify-content: center; padding: 13px 16px; font-size: 15px; }
+  .send-row .mailto-hint { text-align: center; font-size: 13px; color: var(--c-muted); line-height: 1.6; margin-top: -6px; }
+  /* 仅线上：隐藏直发字段后，帮助图标靠右下 */
+  body.online-mode .send-extra { margin-top: 10px; justify-content: flex-end; }
+  body.online-mode .mail-help { width: 26px; height: 26px; font-size: 15px; }
+
   .mail-help .tip-pop a { color: var(--c-primary); text-decoration: underline; }
 
   /* 发送区小节标题 */
@@ -348,6 +358,7 @@
       <label class="fl">收件人 <input id="recipientInput" type="text" placeholder="hr@company.com（多个用逗号分隔）"></label>
       <label class="fl">主题 <input id="subjectInput" type="text" placeholder="标题 · 场景名（自动生成，可修改）"></label>
       <button class="btn btn-primary" id="sendMailBtn">✉ 发送邮件</button>
+      <div class="online-only mailto-hint">点发送后，会打开你电脑上的邮件客户端（Outlook / 微信 / 系统邮件），收件人和主题已填好。</div>
     </div>
     <div class="send-extra">
       <label class="fl direct-only">发件人名称 <em>(选填，仅直发)</em> <input id="fromNameInput" type="text" placeholder="如「人力资源部」"></label>
@@ -461,6 +472,7 @@
    界面与说明，只保留 mailto（唤起访客本机邮件客户端），零门槛、无需下载
    任何文件。同一份文件两种形态，无需维护两个版本。
    ============================================================ */
+const _forceOnline = /(^|[#?&])(online|github|preview)\b/i.test(location.search + location.hash);
 const IS_ONLINE = (function () {
   try {
     const p = location.protocol;
@@ -469,7 +481,7 @@ const IS_ONLINE = (function () {
     if (h === "localhost" || h === "127.0.0.1" || h === "" || h === "[::1]") return false;
     return true;
   } catch (e) { return false; }
-})();
+})() || _forceOnline;
 if (IS_ONLINE) { document.body.classList.add("online-mode"); }
 
 /* ============================================================
